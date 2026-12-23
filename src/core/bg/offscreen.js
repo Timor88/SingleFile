@@ -37,6 +37,7 @@ export {
 	compressPage,
 	createPagesArchive,
 	processPage,
+	validateSiteSelectors,
 	getBlobURL,
 	revokeObjectURL,
 	getImageData,
@@ -63,6 +64,12 @@ async function compressPage(pageData, options) {
 async function createPagesArchive(pages, options) {
 	await createOffscreenDocument();
 	return browser.runtime.sendMessage({ method: "createPagesArchive", pages, options });
+}
+
+async function validateSiteSelectors(selectors) {
+	await createOffscreenDocument();
+	const result = await browser.runtime.sendMessage({ method: "validateSiteSelectors", selectors });
+	return result.valid;
 }
 
 async function processPage(options) {

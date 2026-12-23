@@ -59,6 +59,120 @@
 		"message": "自定义快捷键 #10",
 		"description": "Command label: 'Custom shortcut #10'"
 	},
+	"menuSitePicker": {
+		"message": "为此网站选择保存元素…"
+	},
+	"linuxDoOption": {
+		"message": "完整保存 Linux DO 文章和评论（使用当前登录权限，额外请求楼层）"
+	},
+	"linuxDoMaxFloor": {
+		"message": "楼层上限（含首帖）"
+	},
+	"linuxDoFloorHint": {
+		"message": "留空保存全部，填 1 仅保存首帖"
+	},
+	"linuxDoInvalidFloor": {
+		"message": "楼层上限请填正整数，或留空保存全部。"
+	},
+	"linuxDoNotReady": {
+		"message": "未找到 Linux DO 主题正文。请等待帖子加载完成后重新保存。"
+	},
+	"linuxDoProgress": {
+		"message": "正在读取 Linux DO 楼层"
+	},
+	"linuxDoIncomplete": {
+		"message": "已停止保存。Linux DO 楼层不完整。"
+	},
+	"linuxDoAccess": {
+		"message": "请检查登录状态和访问权限，或稍后重试。"
+	},
+	"linuxDoSelector": {
+		"message": "已停止保存。白名单未包含所有楼层，请使用 #main-outlet。"
+	},
+	"linuxDoImages": {
+		"message": "部分图片未能离线保存，已保留楼层正文。"
+	},
+	"linuxDoPosts": {
+		"message": "个楼层"
+	},
+	"siteRulesTitle": {
+		"message": "网站保存规则"
+	},
+	"siteRulesHelp": {
+		"message": "按完整域名匹配，适用于所有配置。也可以在网页右键菜单中选择 SingleFile → 为此网站选择保存元素。"
+	},
+	"siteHostname": {
+		"message": "网站域名"
+	},
+	"siteDirectory": {
+		"message": "下载目录下的子文件夹"
+	},
+	"siteSelector": {
+		"message": "CSS 白名单"
+	},
+	"siteCenterContent": {
+		"message": "水平居中保存的内容（仅限 CSS 白名单）"
+	},
+	"siteSelectorHelp": {
+		"message": "多个选择器用英文逗号分隔。留空保存整页，全部未匹配时停止保存。"
+	},
+	"siteDirectoryHint": {
+		"message": "例如 阅读/文章"
+	},
+	"sitePickerHelp": {
+		"message": "点击元素可多选，按住 Shift 点击可选上一级，Esc 取消。"
+	},
+	"siteRuleSave": {
+		"message": "保存规则"
+	},
+	"siteRuleSaved": {
+		"message": "规则已保存"
+	},
+	"siteRuleNew": {
+		"message": "新建规则"
+	},
+	"siteRuleDelete": {
+		"message": "删除"
+	},
+	"siteRuleEdit": {
+		"message": "编辑"
+	},
+	"siteRuleCancel": {
+		"message": "取消"
+	},
+	"siteRuleUndo": {
+		"message": "撤销"
+	},
+	"siteRuleMove": {
+		"message": "移动面板"
+	},
+	"siteMatches": {
+		"message": "匹配元素数"
+	},
+	"siteWholePage": {
+		"message": "整页"
+	},
+	"siteInvalidHost": {
+		"message": "请输入一个完整域名或 HTTP、HTTPS 网址。"
+	},
+	"siteInvalidDirectory": {
+		"message": "请使用相对目录，例如 阅读/文章。不能包含绝对路径、非法字符或 ..。"
+	},
+	"siteInvalidSelector": {
+		"message": "CSS 白名单语法无效，请检查网站保存规则。"
+	},
+	"siteNoMatch": {
+		"message": "已停止保存。CSS 白名单没有匹配到页面元素。"
+	},
+	"siteEmptyRule": {
+		"message": "请填写子文件夹或 CSS 选择器。"
+	},
+	"siteRuleExists": {
+		"message": "该网站已有规则，请编辑已有规则。"
+	},
+	"siteRuleUnsupported": {
+		"message": "当前保存方式无法应用网站规则，请使用普通网页下载。"
+	},
 	"menuSavePage": {
 		"message": "使用 SingleFile 保存页面",
 		"description": "Menu entry: 'Save page with SingleFile'"

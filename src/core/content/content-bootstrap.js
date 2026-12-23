@@ -23,11 +23,15 @@
 
 /* global browser, document, location, setTimeout, addEventListener, XMLHttpRequest, Node, DOMParser, Blob, URL, Image, OffscreenCanvas, CustomEvent, TextDecoder */
 
+import { showSiteNotice } from "../../ui/content/site-notice.js";
+import { readLinuxDoPreload } from "../common/linux-do.js";
+
 const MAX_CONTENT_SIZE = 32 * (1024 * 1024);
 const ARCHIVE_SCAN_LENGTH = 1024 * 1024;
 
 const singlefile = globalThis.singlefileBootstrap;
 const pendingResponses = new Map();
+let linuxDoProgress;
 
 let unloadListenerAdded, optionsAutoSave, tabId, tabIndex, incognito, autoSaveEnabled, autoSaveTimeout, autoSavingPage, pageAutoSaved, pageCapturedBeforeUnload, previousLocationHref, savedPageDetected, compressContent, extractDataFromPageTags, insertTextBody, insertMetaCSP;
 singlefile.pageInfo = {
@@ -52,8 +56,15 @@ browser.runtime.sendMessage({ method: "bootstrap.init" }).then(message => {
 	}
 });
 browser.runtime.onMessage.addListener(message => {
+	if (message.method == "content.linuxDoProgress" && message.url == location.href) {
+		linuxDoProgress?.remove();
+		if (message.total != null) {
+			linuxDoProgress = showSiteNotice(browser.i18n.getMessage("linuxDoProgress") + (message.total ? " · " + message.done + "/" + message.total : ""));
+		}
+	}
 	if ((autoSaveEnabled && message.method == "content.autosave") ||
 		message.method == "content.maybeInit" ||
+		(message.method == "content.error" && !singlefile.initializedSingleFile) ||
 		message.method == "content.init" ||
 		message.method == "content.openEditor" ||
 		message.method == "devtools.resourceCommitted" ||
@@ -125,6 +136,10 @@ function executeBootstrap(data) {
 }
 
 async function onMessage(message) {
+	if (message.method == "content.error") {
+		showSiteNotice(message.error, true);
+		return {};
+	}
 	if (autoSaveEnabled && message.method == "content.autosave") {
 		const response = { pageAutoSaved: Boolean(pageAutoSaved) };
 		initAutoSavePage(message);
@@ -325,6 +340,7 @@ function savePage(docData, frames, { autoSaveUnload, autoSaveDiscard, autoSaveRe
 	Object.keys(updatedResources).forEach(url => updatedResources[url].retrieved = false);
 	browser.runtime.sendMessage({
 		method: "autosave.save",
+		linuxDoPreloaded: location.origin == "https://linux.do" ? readLinuxDoPreload(document) : undefined,
 		tabId,
 		tabIndex,
 		taskId: optionsAutoSave.taskId,

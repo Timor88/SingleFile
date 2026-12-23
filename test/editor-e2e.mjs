@@ -345,7 +345,7 @@ async function run() {
 	await waitFor(() => evalInFrame("document.querySelectorAll(\"a[href$='index.html']\").length == 5 || undefined"), "TOC displayed with 5 page links");
 	await assertEquals("initial route is the TOC", () => evalInPage("location.hash"), "#sfz/?toc");
 	await assertEquals("archive cluster visible", () => evalInPage("document.querySelector('.archive-buttons').hidden"), false);
-	await assertEquals("cluster label says TOC", () => evalInPage("document.querySelector('.archive-page-title').textContent"), "Table of contents");
+	await assertEquals("cluster label says TOC", () => evalInPage("document.querySelector('.archive-page-title').textContent"), await evalInPage("chrome.i18n.getMessage('editorArchiveToc')"));
 	await assertEquals("save button stays visible", () => evalInPage("document.querySelector('.save-page-button').hidden"), false);
 	await assertEquals("import button hidden", () => evalInPage("document.querySelector('.import-mht-button').hidden"), true);
 	await assertEquals("edit tools hidden on the TOC", () => evalInPage("[...document.querySelectorAll('.edit-buttons')].every(element => element.hidden)"), true);

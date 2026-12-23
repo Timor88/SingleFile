@@ -24,6 +24,7 @@
 /* global browser, Blob, URL, XMLHttpRequest, Image, document, TextDecoder */
 
 import "./../../../lib/chrome-browser-polyfill.js";
+import { prepareLinuxDoDocument } from "../common/linux-do-document.js";
 import * as yabson from "./../../lib/yabson/yabson.js";
 import * as archiveStore from "./archive-store.js";
 
@@ -34,7 +35,7 @@ const ARCHIVE_MIME_TYPE = "application/zip";
 const BOM = "\ufeff";
 
 const singlefile = globalThis.singlefile;
-const METHODS = ["processPage", "compressPage", "createPagesArchive", "getBlobURL", "revokeObjectURL", "getImageData", "saveToClipboard"];
+const METHODS = ["validateSiteSelectors", "processPage", "compressPage", "createPagesArchive", "getBlobURL", "revokeObjectURL", "getImageData", "saveToClipboard"];
 const parsers = new Map(), pendingData = new Map();
 
 browser.runtime.onMessage.addListener(message => {
@@ -43,12 +44,36 @@ browser.runtime.onMessage.addListener(message => {
 	}
 });
 
-async function onMessage({ method, truncated, finished, requestId, url, data, mimeType, options, width, height, tabId, pages }) {
+async function onMessage({ method, selectors, truncated, finished, requestId, url, data, mimeType, options, width, height, tabId, pages }) {
+	if (method == "validateSiteSelectors") {
+		const fragment = document.createDocumentFragment();
+		try {
+			selectors.forEach(selector => fragment.querySelector(selector));
+			return { valid: true };
+		} catch {
+			return { valid: false };
+		}
+	}
 	if (method == "processPage") {
 		if (options.visitDate) {
 			options.visitDate = new Date(options.visitDate);
 		}
-		const result = await singlefile.getPageData(options, { fetch }, null, null);
+		if (options.linuxDoTopic) {
+			const labels = options.linuxDoLabels;
+			prepareLinuxDoDocument(options, options.linuxDoTopic, key => labels[key]);
+			delete options.linuxDoTopic;
+			delete options.linuxDoLabels;
+		}
+		const result = await singlefile.getPageData(options, { fetch }, null, null).catch(error => {
+			error.__singleFileError = true;
+			throw error;
+		});
+		if (options.linuxDoExpected && !options.linuxDoComplete) {
+			return { linuxDoComplete: false };
+		}
+		if (options.siteSelectorMatched === false) {
+			return { siteSelectorMatched: false };
+		}
 		if (options.includeBOM && typeof result.content == "string") {
 			result.content = BOM + result.content;
 			if (result.hash) {
@@ -58,6 +83,9 @@ async function onMessage({ method, truncated, finished, requestId, url, data, mi
 		const blob = new Blob([typeof result.content == "string" ? result.content : new Uint8Array(result.content)], { type: result.mimeType });
 		return {
 			url: URL.createObjectURL(blob),
+			siteSelectorMatched: options.siteSelectorMatched,
+			linuxDoComplete: options.linuxDoComplete,
+			linuxDoImageWarning: options.linuxDoImageWarning,
 			archiveTime: result.archiveTime,
 			doctype: result.doctype,
 			filename: result.filename,
@@ -174,18 +202,14 @@ function fetch(url, options = {}) {
 		xhrRequest.withCredentials = true;
 		xhrRequest.responseType = "arraybuffer";
 		xhrRequest.onerror = event => reject(new Error(event.detail));
-		xhrRequest.onreadystatechange = () => {
-			if (xhrRequest.readyState == XMLHttpRequest.DONE) {
-				resolve({
-					status: xhrRequest.status,
-					url: xhrRequest.responseURL,
-					headers: {
-						get: name => xhrRequest.getResponseHeader(name)
-					},
-					arrayBuffer: async () => xhrRequest.response
-				});
-			}
-		};
+		xhrRequest.onload = () => resolve({
+			status: xhrRequest.status,
+			url: xhrRequest.responseURL,
+			headers: {
+				get: name => xhrRequest.getResponseHeader(name)
+			},
+			arrayBuffer: async () => xhrRequest.response
+		});
 		xhrRequest.open("GET", url, true);
 		if (options.headers) {
 			for (const entry of Object.entries(options.headers)) {

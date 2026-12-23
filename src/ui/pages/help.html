@@ -114,6 +114,15 @@
 							feature for more info. </p>
 					</li>
 				</ul>
+				<p>Site save rules</p>
+				<ul>
+					<li>Enter a hostname or paste a URL. Rules apply to manual and automatic saves across profiles. The hostname must match exactly. Scheme, port and path are ignored. Configure subdomains separately.</li>
+					<li>Enter a Downloads subfolder such as <code>Reading/Articles</code> to prefix the existing filename template for local downloads. Leave it blank to keep the current location. Absolute paths and <code>..</code> are rejected. Cloud destinations and multi-page archive folders are unchanged.</li>
+					<li>Right-click a page and choose “SingleFile → Pick elements for this site…”. Click to add elements, Shift-click to select a parent, or press Esc to cancel. Edit the CSS allowlist directly, for example <code>h1, article</code>. Check the count, save the rule, then save the page as usual. For a custom menu, add this action in the menu editor.</li>
+					<li>For <code>linux.do</code>, enable “Save the full Linux DO topic and replies” and use <code>#main-outlet</code>. Leave the last floor blank for all posts, enter 1 for only the first post, or enter 20 to save through floor 20 inclusive. SingleFile reads the topic in batches using your session and fills in replies on a copy of the original page, retaining its theme. Incomplete post lists stop the save. Missing images are reported in the saved file.</li>
+					<li>After entering a CSS selector, enable “Center saved content horizontally” in the site rule or element picker to center the content column in new archives. This setting is off by default for each host and preserves text alignment.</li>
+					<li>A blank allowlist keeps normal page saving. Otherwise SingleFile keeps the matching content and its supporting structure. If no selectors match it stops and displays a warning. Selectors are scoped to the main document body and cannot cross iframe or shadow boundaries. Explicit selections and frame saves take precedence.</li>
+				</ul>
 				<p>User interface</p>
 				<ul>
 					<li data-options-label="addMenuEntryLabel"> <span class="option">Option: add entry in the context

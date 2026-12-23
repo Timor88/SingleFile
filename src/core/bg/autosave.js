@@ -23,6 +23,8 @@
 
 /* global browser, fetch */
 
+import { linuxDoTopicId, loadLinuxDoTopic } from "../common/linux-do.js";
+import { prepareSiteCapture } from "../common/site-rules.js";
 import * as config from "./config.js";
 import * as business from "./business.js";
 import * as companion from "./companion.js";
@@ -211,12 +213,42 @@ async function saveContent(message, tab) {
 		options.incognito = tab.incognito;
 		options.tabId = tabId;
 		options.tabIndex = tab.index;
-		let pageData;
+		let pageData, rule, ruleError;
 		try {
+			rule = await config.getSiteRule(message.url);
+			const finishSiteCapture = prepareSiteCapture(options, rule, config.BACKGROUND_SAVE_SUPPORTED);
+			if (options.autoSaveExternalSave && rule) {
+				throw new Error(browser.i18n.getMessage("siteRuleUnsupported"));
+			}
 			if (options.autoSaveExternalSave) {
 				await companion.externalSave(options);
 			} else {
-				pageData = await offscreen.processPage(options);
+				const topicId = linuxDoTopicId(message.url, rule, options);
+				if (topicId) {
+					if (tab.incognito) {
+						throw new Error(browser.i18n.getMessage("siteRuleUnsupported"));
+					}
+					const progress = (done, total) => browser.tabs.sendMessage(tabId, {
+						method: "content.linuxDoProgress", done, total, url: message.url
+					}).catch(() => {});
+					try {
+						const topic = await loadLinuxDoTopic(topicId, progress, fetch, { maxFloor: rule.linuxDoMaxFloor, preloaded: message.linuxDoPreloaded });
+						const labels = Object.fromEntries(["linuxDoPosts", "linuxDoNotReady", "linuxDoMaxFloor", "linuxDoImages", "linuxDoIncomplete", "linuxDoSelector", "siteNoMatch"].map(key => [key, browser.i18n.getMessage(key)]));
+						pageData = await offscreen.processPage({ ...options, linuxDoTopic: topic, linuxDoLabels: labels });
+					} finally {
+						progress(null, null);
+					}
+					if (!pageData.linuxDoComplete) {
+						throw new Error(browser.i18n.getMessage("linuxDoIncomplete"));
+					}
+					if (pageData.linuxDoImageWarning) {
+						browser.tabs.sendMessage(tabId, { method: "content.error", error: pageData.linuxDoImageWarning }).catch(() => {});
+					}
+				} else {
+					pageData = await offscreen.processPage(options);
+				}
+				options.siteSelectorMatched = pageData.siteSelectorMatched;
+				finishSiteCapture(pageData);
 				let skipped, pageDownload;
 				if (!options.saveToGDrive && !options.saveWithWebDAV && !options.saveWithMCP && !options.saveToGitHub && !options.saveToDropbox && !options.saveWithCompanion && !options.saveToRestFormApi && !options.saveToS3) {
 					const testSkip = await downloads.testSkipSave(pageData.filename, options);
@@ -305,17 +337,26 @@ async function saveContent(message, tab) {
 					}
 				}
 			}
+		} catch (error) {
+			if (!rule && !options.selectedElementsSelector) {
+				throw error;
+			}
+			ruleError = error;
 		} finally {
 			if (message.taskId) {
-				business.onSaveEnd(message.taskId);
-			} else if (options.autoClose) {
+				business.onSaveEnd(message.taskId, !ruleError);
+			} else if (options.autoClose && !ruleError) {
 				browser.tabs.remove(replacedTabIds[tabId] || tabId);
 				delete replacedTabIds[tabId];
 			}
 			if (pageData && pageData.url && !options.openSavedPage) {
 				offscreen.revokeObjectURL(pageData.url);
 			}
-			ui.onEnd(tabId, true);
+			if (ruleError) {
+				ui.onError(tabId, ruleError.message);
+			} else {
+				ui.onEnd(tabId, true);
+			}
 		}
 	} else if (message.taskId) {
 		business.onSaveEnd(message.taskId);

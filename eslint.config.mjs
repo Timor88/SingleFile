@@ -4,6 +4,7 @@ export default [
 	{
 		ignores: [
 			"lib/**",
+			"dist/**",
 			"src/lib/readability/**",
 			"src/lib/mhtml-to-html/**",
 			"test/.browser/**"

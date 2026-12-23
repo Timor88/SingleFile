@@ -59,6 +59,120 @@
 		"message": "Atalho personalizado #10",
 		"description": "Command label: 'Custom shortcut #10'"
 	},
+	"menuSitePicker": {
+		"message": "Pick elements for this site…"
+	},
+	"linuxDoOption": {
+		"message": "Save the full Linux DO topic and replies (uses your session, extra requests)"
+	},
+	"linuxDoMaxFloor": {
+		"message": "Last floor (inclusive)"
+	},
+	"linuxDoFloorHint": {
+		"message": "Blank for all, 1 for the first post only"
+	},
+	"linuxDoInvalidFloor": {
+		"message": "Enter a positive integer or leave the last floor blank."
+	},
+	"linuxDoNotReady": {
+		"message": "Linux DO posts not found. Wait for the topic to finish loading and save again."
+	},
+	"linuxDoProgress": {
+		"message": "Loading Linux DO posts"
+	},
+	"linuxDoIncomplete": {
+		"message": "Save stopped. The Linux DO topic is incomplete."
+	},
+	"linuxDoAccess": {
+		"message": "Check sign-in and access or try again later."
+	},
+	"linuxDoSelector": {
+		"message": "Save stopped. Use #main-outlet to include all Linux DO posts."
+	},
+	"linuxDoImages": {
+		"message": "Some images could not be saved offline. Post text is included."
+	},
+	"linuxDoPosts": {
+		"message": "posts"
+	},
+	"siteRulesTitle": {
+		"message": "Site save rules"
+	},
+	"siteRulesHelp": {
+		"message": "Rules match the exact hostname across profiles. Right-click a page and choose SingleFile → Pick elements for this site to build a CSS list."
+	},
+	"siteHostname": {
+		"message": "Hostname"
+	},
+	"siteDirectory": {
+		"message": "Downloads subfolder"
+	},
+	"siteSelector": {
+		"message": "CSS allowlist"
+	},
+	"siteCenterContent": {
+		"message": "Centrar horizontalmente o conteúdo guardado (apenas seleções CSS)"
+	},
+	"siteSelectorHelp": {
+		"message": "Separate selectors with commas. Leave blank to save the page. If none match, saving stops."
+	},
+	"siteDirectoryHint": {
+		"message": "e.g. Reading/Articles"
+	},
+	"sitePickerHelp": {
+		"message": "Click elements to add them. Shift-click to pick the parent. Esc cancels."
+	},
+	"siteRuleSave": {
+		"message": "Save rule"
+	},
+	"siteRuleSaved": {
+		"message": "Rule saved"
+	},
+	"siteRuleNew": {
+		"message": "New rule"
+	},
+	"siteRuleDelete": {
+		"message": "Delete"
+	},
+	"siteRuleEdit": {
+		"message": "Edit"
+	},
+	"siteRuleCancel": {
+		"message": "Cancel"
+	},
+	"siteRuleUndo": {
+		"message": "Undo"
+	},
+	"siteRuleMove": {
+		"message": "Move panel"
+	},
+	"siteMatches": {
+		"message": "Matching elements"
+	},
+	"siteWholePage": {
+		"message": "Whole page"
+	},
+	"siteInvalidHost": {
+		"message": "Enter one HTTP or HTTPS hostname or URL."
+	},
+	"siteInvalidDirectory": {
+		"message": "Enter a relative folder such as Reading/Articles. Absolute paths and .. are not allowed."
+	},
+	"siteInvalidSelector": {
+		"message": "Invalid CSS allowlist. Check the selectors in Site save rules."
+	},
+	"siteNoMatch": {
+		"message": "Save stopped. No page elements matched the CSS allowlist."
+	},
+	"siteEmptyRule": {
+		"message": "Enter a subfolder or a CSS selector."
+	},
+	"siteRuleExists": {
+		"message": "This site already has a rule. Edit the existing rule."
+	},
+	"siteRuleUnsupported": {
+		"message": "This save mode cannot apply the site rule. Use a normal page download."
+	},
 	"menuSavePage": {
 		"message": "Guardar página com SingleFile",
 		"description": "Menu entry: 'Save page with SingleFile'"

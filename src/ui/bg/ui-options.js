@@ -23,6 +23,7 @@
 
 /* global browser, window, document, localStorage, location, fetch, TextDecoder, DOMParser, HTMLElement, MouseEvent, btoa, URLSearchParams, setInterval, clearInterval, navigator, File, Blob */
 
+import { refreshSiteRules } from "./ui-site-rules.js";
 import {
 	getReplacements,
 	getReplacedCharactersOptions,
@@ -1110,6 +1111,7 @@ function init() {
 }
 
 async function refresh(profileName) {
+	refreshSiteRules();
 	const [profiles, rules, companionState] = await Promise.all([
 		browser.runtime.sendMessage({ method: "config.getProfiles" }),
 		browser.runtime.sendMessage({ method: "config.getRules" }),

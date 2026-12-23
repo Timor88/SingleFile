@@ -113,7 +113,7 @@ const BOOTSTRAP_SCRIPTS = [
 const tasks = [];
 let currentTaskId = 1, maxParallelWorkers, processInForeground, onArchiveEnd, paused = false, endedTasksCount = 0, tasksStored = false, tasksStorePending = false;
 const tasksRestored = restoreTasks();
-ui.init({ isSavingTab, saveTabs, saveTabGroup, saveTabsInArchive, saveTabGroupInArchive, addTabsToArchive, addTabGroupToArchive, addUrlsToArchive, saveUrls, cancelTab, openEditor, saveSelectedLinks, batchSaveUrls });
+ui.init({ isSavingTab, saveTabs, pickSiteElements, saveTabGroup, saveTabsInArchive, saveTabGroupInArchive, addTabsToArchive, addTabGroupToArchive, addUrlsToArchive, saveUrls, cancelTab, openEditor, saveSelectedLinks, batchSaveUrls });
 
 export {
 	saveTabs,
@@ -142,6 +142,18 @@ export {
 	onTabReplaced,
 	cancelTab as cancel
 };
+
+async function pickSiteElements(tab) {
+	try {
+		if (await injectScript(tab.id)) {
+			await browser.tabs.sendMessage(tab.id, { method: "content.sitePicker" });
+		} else {
+			ui.onForbiddenDomain(tab);
+		}
+	} catch (error) {
+		ui.onError(tab.id, error.message);
+	}
+}
 
 async function saveSelectedLinks(tab) {
 	let scriptsInjected;
@@ -768,10 +780,10 @@ function onTabReplaced(addedTabId, removedTabId) {
 	});
 }
 
-function onSaveEnd(taskId) {
+function onSaveEnd(taskId, closeTab = true) {
 	const taskInfo = tasks.find(taskInfo => taskInfo.id == taskId);
 	if (taskInfo) {
-		if (taskInfo.options.autoClose && !taskInfo.cancelled) {
+		if (closeTab && taskInfo.options.autoClose && !taskInfo.cancelled) {
 			browser.tabs.remove(taskInfo.tab.id);
 		}
 		taskInfo.done();

@@ -1,3 +1,4 @@
+import siteSelection from "./rollup.site-selection.js";
 import resolve from "@rollup/plugin-node-resolve";
 import terser from "@rollup/plugin-terser";
 
@@ -17,7 +18,7 @@ export default [{
 		name: "singlefile",
 		plugins: [terser()]
 	}],
-	plugins: PLUGINS,
+	plugins: [...PLUGINS, siteSelection],
 	external: EXTERNAL
 }, {
 	input: ["single-file-core/single-file-frames.js"],
@@ -124,6 +125,7 @@ export default [{
 	}]
 }, {
 	input: ["src/core/content/content.js"],
+	plugins: PLUGINS,
 	output: [{
 		file: "lib/single-file-extension.js",
 		format: "iife",
@@ -174,6 +176,7 @@ export default [{
 	plugins: PLUGINS
 }, {
 	input: ["src/core/bg/offscreen-document.js"],
+	plugins: PLUGINS,
 	output: [{
 		file: "lib/single-file-extension-offscreen-document.js",
 		format: "iife",

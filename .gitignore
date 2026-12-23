@@ -5,3 +5,5 @@
 .staging/
 singlefile-extension-*.zip
 /test/.browser/
+/dist/
+.DS_Store

@@ -23,6 +23,11 @@
 
 /* global browser, document, location, navigator, setTimeout, addEventListener, URL, setInterval, clearInterval */
 
+import { linuxDoTopicId, loadLinuxDoTopic, readLinuxDoPreload } from "../common/linux-do.js";
+import { prepareLinuxDoDocument } from "../common/linux-do-document.js";
+import { showSiteNotice } from "../../ui/content/site-notice.js";
+import { prepareSiteCapture } from "../common/site-rules.js";
+import { openSitePicker, closeSitePicker } from "../../ui/content/site-picker.js";
 import * as download from "./../common/download.js";
 import { fetch, frameFetch } from "./../../lib/single-file/fetch/content/content-fetch.js";
 import * as ui from "./../../ui/content/content-ui.js";
@@ -58,7 +63,8 @@ setLabels({
 if (!bootstrap || !bootstrap.initializedSingleFile) {
 	singlefile.init({ fetch, frameFetch });
 	browser.runtime.onMessage.addListener(message => {
-		if (message.method == "content.save" ||
+		if (message.method == "content.sitePicker" ||
+			message.method == "content.save" ||
 			message.method == "content.capture" ||
 			message.method == "content.cancelSave" ||
 			message.method == "content.download" ||
@@ -82,6 +88,11 @@ if (!bootstrap || !bootstrap.initializedSingleFile) {
 
 async function onMessage(message) {
 	if (!location.href.startsWith(MOZ_EXTENSION_PROTOCOL)) {
+		if (message.method == "content.sitePicker") {
+			const { rule } = await browser.runtime.sendMessage({ method: "config.getSiteRule" });
+			openSitePicker(rule);
+			return {};
+		}
 		if (message.method == "content.save") {
 			return { taskEnded: await savePage(message) };
 		}
@@ -320,7 +331,11 @@ async function capturePage(message) {
 
 async function processPage(options) {
 	try {
-		return await getPage(options);
+		closeSitePicker();
+		const { rule, backgroundSaveSupported } = await browser.runtime.sendMessage({ method: "config.getSiteRule" });
+		const finishSiteCapture = prepareSiteCapture(options, rule, backgroundSaveSupported);
+		const page = await getPage(options, rule);
+		return page && finishSiteCapture(page);
 	} finally {
 		if (options.selected || options.optionallySelected) {
 			ui.unmarkSelection();
@@ -328,7 +343,7 @@ async function processPage(options) {
 	}
 }
 
-async function getPage(options) {
+async function getPage(options, rule) {
 	const frames = singlefile.processors.frameTree;
 	let framesSessionId;
 	singlefile.helper.initDoc(document);
@@ -398,6 +413,29 @@ async function getPage(options) {
 		await waitForUserScript(ON_INIT_CAPTURE_EVENT_NAME, options);
 	}
 	const cancelProcessor = processor.cancel.bind(processor);
+	const topicId = linuxDoTopicId(location.href, rule, options);
+	if (topicId) {
+		const label = key => browser.i18n.getMessage(key);
+		const controller = new globalThis.AbortController();
+		const progress = showSiteNotice(label("linuxDoProgress"), false, true);
+		processor.cancel = () => {
+			controller.abort();
+			cancelProcessor();
+		};
+		try {
+			const topic = await loadLinuxDoTopic(topicId, (done, total) => {
+				progress.textContent = label("linuxDoProgress") + (total ? " · " + done + "/" + total : "");
+			}, globalThis.fetch, { signal: controller.signal, maxFloor: rule.linuxDoMaxFloor, preloaded: readLinuxDoPreload(document) });
+			if (topicId != linuxDoTopicId(location.href, rule, options)) {
+				throw new Error(label("linuxDoIncomplete"));
+			}
+			options.url = location.href;
+			prepareLinuxDoDocument(options, topic, label);
+		} finally {
+			progress.remove();
+			processor.cancel = cancelProcessor;
+		}
+	}
 	if (options.insertEmbeddedImage && options.compressContent) {
 		ui.onInsertingEmbeddedImage(options);
 		openFileInfobar = getOpenFileBar();
@@ -484,11 +522,17 @@ async function getPage(options) {
 	} else {
 		options.doc = document;
 	}
-	if (!processor.cancelled) {
-		await processor.run();
-	}
-	if (framesSessionId) {
-		frames.cleanup(framesSessionId);
+	try {
+		if (!processor.cancelled) {
+			if (topicId && topicId != linuxDoTopicId(location.href, rule, options)) {
+				throw new Error(browser.i18n.getMessage("linuxDoIncomplete"));
+			}
+			await processor.run();
+		}
+	} finally {
+		if (framesSessionId) {
+			frames.cleanup(framesSessionId);
+		}
 	}
 	let page;
 	if (!processor.cancelled) {
@@ -497,6 +541,12 @@ async function getPage(options) {
 		}
 		page = await processor.getPageData();
 		ui.onEndPage();
+		if (topicId && !options.linuxDoComplete) {
+			throw new Error(browser.i18n.getMessage("linuxDoIncomplete"));
+		}
+		if (topicId && options.linuxDoImageWarning) {
+			showSiteNotice(options.linuxDoImageWarning, true);
+		}
 		if (options.displayStats) {
 			console.log("SingleFile stats"); // eslint-disable-line no-console
 			console.table(page.stats); // eslint-disable-line no-console

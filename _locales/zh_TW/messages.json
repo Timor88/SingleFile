@@ -59,6 +59,120 @@
 		"message": "自訂快速鍵 #10",
 		"description": "Command label: 'Custom shortcut #10'"
 	},
+	"menuSitePicker": {
+		"message": "為此網站選擇儲存元素…"
+	},
+	"linuxDoOption": {
+		"message": "完整儲存 Linux DO 文章與回覆（使用目前登入權限，另行請求樓層）"
+	},
+	"linuxDoMaxFloor": {
+		"message": "樓層上限（含首篇）"
+	},
+	"linuxDoFloorHint": {
+		"message": "留空儲存全部，填 1 僅儲存首篇"
+	},
+	"linuxDoInvalidFloor": {
+		"message": "樓層上限請填正整數，或留空儲存全部。"
+	},
+	"linuxDoNotReady": {
+		"message": "找不到 Linux DO 主題內容。請等候貼文載入完成後重新儲存。"
+	},
+	"linuxDoProgress": {
+		"message": "正在讀取 Linux DO 樓層"
+	},
+	"linuxDoIncomplete": {
+		"message": "已停止儲存。Linux DO 樓層不完整。"
+	},
+	"linuxDoAccess": {
+		"message": "請檢查登入狀態和存取權限，或稍後再試。"
+	},
+	"linuxDoSelector": {
+		"message": "已停止儲存。白名單未包含所有樓層，請使用 #main-outlet。"
+	},
+	"linuxDoImages": {
+		"message": "部分圖片未能離線儲存，已保留樓層內文。"
+	},
+	"linuxDoPosts": {
+		"message": "個樓層"
+	},
+	"siteRulesTitle": {
+		"message": "網站儲存規則"
+	},
+	"siteRulesHelp": {
+		"message": "按完整網域比對，適用於所有設定。也可以在網頁右鍵選單中選擇 SingleFile → 為此網站選擇儲存元素。"
+	},
+	"siteHostname": {
+		"message": "網站網域"
+	},
+	"siteDirectory": {
+		"message": "下載目錄下的子資料夾"
+	},
+	"siteSelector": {
+		"message": "CSS 白名單"
+	},
+	"siteCenterContent": {
+		"message": "水平置中儲存的內容（僅限 CSS 允許清單）"
+	},
+	"siteSelectorHelp": {
+		"message": "請用英文逗號分隔選擇器。留空儲存整頁，全部未符合時停止儲存。"
+	},
+	"siteDirectoryHint": {
+		"message": "例如 閱讀/文章"
+	},
+	"sitePickerHelp": {
+		"message": "點擊元素可多選，按住 Shift 點擊可選上層，Esc 取消。"
+	},
+	"siteRuleSave": {
+		"message": "儲存規則"
+	},
+	"siteRuleSaved": {
+		"message": "規則已儲存"
+	},
+	"siteRuleNew": {
+		"message": "新增規則"
+	},
+	"siteRuleDelete": {
+		"message": "刪除"
+	},
+	"siteRuleEdit": {
+		"message": "編輯"
+	},
+	"siteRuleCancel": {
+		"message": "取消"
+	},
+	"siteRuleUndo": {
+		"message": "復原"
+	},
+	"siteRuleMove": {
+		"message": "移動面板"
+	},
+	"siteMatches": {
+		"message": "符合元素數"
+	},
+	"siteWholePage": {
+		"message": "整頁"
+	},
+	"siteInvalidHost": {
+		"message": "請輸入完整網域或 HTTP、HTTPS 網址。"
+	},
+	"siteInvalidDirectory": {
+		"message": "請使用相對目錄，例如 閱讀/文章。不可包含絕對路徑、無效字元或 ..。"
+	},
+	"siteInvalidSelector": {
+		"message": "CSS 白名單語法無效，請檢查網站儲存規則。"
+	},
+	"siteNoMatch": {
+		"message": "已停止儲存。CSS 白名單沒有符合的頁面元素。"
+	},
+	"siteEmptyRule": {
+		"message": "請填寫子資料夾或 CSS 選擇器。"
+	},
+	"siteRuleExists": {
+		"message": "該網站已有規則，請編輯現有規則。"
+	},
+	"siteRuleUnsupported": {
+		"message": "目前儲存方式無法套用網站規則，請使用一般網頁下載。"
+	},
 	"menuSavePage": {
 		"message": "使用 SingleFile 儲存網頁",
 		"description": "Menu entry: 'Save page with SingleFile'"
