@@ -21,7 +21,9 @@
  *   Source.
  */
 
-/* global browser, navigator, URL, Blob, File */
+/* global browser, navigator, URL, Blob, File, document */
+
+import { getHostname, normalizeSiteRule } from "../common/site-rules.js";
 
 import { download } from "./download-util.js";
 import * as tabsData from "./tabs-data.js";
@@ -278,6 +280,7 @@ const MIGRATION_DEFAULT_VARIABLES_VALUES = {
 };
 
 let configStorage;
+let pendingSiteChange = Promise.resolve();
 let pendingUpgradePromise = upgrade();
 export {
 	DEFAULT_PROFILE_NAME,
@@ -302,6 +305,7 @@ export {
 	TAB_GROUPS_SUPPORTED,
 	getConfig as get,
 	getRule,
+	getSiteRule,
 	getOptions,
 	getProfileOptions,
 	getMenuLayout,
@@ -426,7 +430,7 @@ async function getConfig() {
 	const rules = await getRules();
 	const profiles = await getProfiles();
 	const menuLayout = await getMenuLayout();
-	const config = { profiles, rules, maxParallelWorkers, processInForeground, autoSaveTabs: await getAutoSaveTabs() };
+	const config = { profiles, rules, siteRules: await getSiteRules(), maxParallelWorkers, processInForeground, autoSaveTabs: await getAutoSaveTabs() };
 	if (menuLayout) {
 		config.menuLayout = menuLayout;
 	}
@@ -540,7 +544,73 @@ function testRegExpRule(rule) {
 	return rule.url.toLowerCase().startsWith(REGEXP_RULE_PREFIX);
 }
 
-async function onMessage(message) {
+async function getSiteRules() {
+	await pendingUpgradePromise;
+	const { siteRules = [] } = await configStorage.get(["siteRules"]);
+	return siteRules;
+}
+
+async function getSiteRule(url) {
+	const hostname = getHostname(url);
+	if (hostname) {
+		return (await getSiteRules()).find(rule => rule.hostname == hostname);
+	}
+}
+
+function validateSiteRules(rules = []) {
+	const hosts = new Set();
+	return rules.map(data => {
+		const rule = normalizeSiteRule(data);
+		if (hosts.has(rule.hostname)) {
+			throw new Error("siteRuleExists");
+		}
+		hosts.add(rule.hostname);
+		if (rule.selector) {
+			try {
+				document.createDocumentFragment().querySelector(rule.selector);
+			} catch {
+				throw new Error("siteInvalidSelector");
+			}
+		}
+		return rule;
+	});
+}
+
+async function changeSiteRule({ rule, previous }, sender) {
+	const rules = await getSiteRules();
+	if (sender && sender.tab && getHostname(sender.url)) {
+		const hostname = getHostname(sender.url);
+		if (sender.frameId || !rule || rule.hostname != hostname || previous != hostname) {
+			return { error: "siteInvalidHost" };
+		}
+	}
+	const updated = rules.filter(item => item.hostname != previous);
+	if (rule) {
+		updated.push(rule);
+	}
+	let siteRules;
+	try {
+		siteRules = validateSiteRules(updated);
+	} catch (error) {
+		return { error: error.message };
+	}
+	await configStorage.set({ siteRules });
+	browser.runtime.sendMessage({ method: "options.refreshSiteRules" }).catch(() => {});
+	return {};
+}
+
+async function onMessage(message, sender) {
+	if (message.method == "config.getSiteRules") {
+		return getSiteRules();
+	}
+	if (message.method == "config.getSiteRule") {
+		return { rule: await getSiteRule(sender.url), backgroundSaveSupported: BACKGROUND_SAVE_SUPPORTED };
+	}
+	if (message.method == "config.changeSiteRule") {
+		const change = pendingSiteChange.then(() => changeSiteRule(message, sender));
+		pendingSiteChange = change.catch(() => {});
+		return change;
+	}
 	if (message.method.endsWith(".get")) {
 		return await getConfig();
 	}
@@ -548,11 +618,12 @@ async function onMessage(message) {
 		const { config } = message;
 		const profiles = config.profiles;
 		const rules = config.rules;
+		const siteRules = validateSiteRules(config.siteRules);
 		const maxParallelWorkers = config.maxParallelWorkers;
 		const processInForeground = config.processInForeground;
 		const profileKeyNames = await getProfileKeyNames();
 		await configStorage.remove([...profileKeyNames, "rules", "maxParallelWorkers", "processInForeground", MENU_LAYOUT_KEY]);
-		await configStorage.set({ rules, maxParallelWorkers, processInForeground, [AUTO_SAVE_TABS_KEY]: sanitizeAutoSaveTabs(config.autoSaveTabs) });
+		await configStorage.set({ rules, siteRules, maxParallelWorkers, processInForeground, [AUTO_SAVE_TABS_KEY]: sanitizeAutoSaveTabs(config.autoSaveTabs) });
 		await setMenuLayout(config.menuLayout);
 		Object.keys(profiles).forEach(profileName => setProfile(profileName, profiles[profileName]));
 	}
@@ -639,7 +710,7 @@ async function onMessage(message) {
 		const syncConfig = await syncStorage.get();
 		if (!syncConfig || !syncConfig.rules) {
 			const profileKeyNames = await getProfileKeyNames();
-			const localConfig = await browser.storage.local.get(["rules", "maxParallelWorkers", "processInForeground", EXTERNAL_CAPTURE_ALLOWED_EXTENSION_IDS_KEY, EXTERNAL_CAPTURE_DENIED_EXTENSION_IDS_KEY, MENU_LAYOUT_KEY, AUTO_SAVE_TABS_KEY, ...profileKeyNames]);
+			const localConfig = await browser.storage.local.get(["rules", "siteRules", "maxParallelWorkers", "processInForeground", EXTERNAL_CAPTURE_ALLOWED_EXTENSION_IDS_KEY, EXTERNAL_CAPTURE_DENIED_EXTENSION_IDS_KEY, MENU_LAYOUT_KEY, AUTO_SAVE_TABS_KEY, ...profileKeyNames]);
 			await syncStorage.set(localConfig);
 		}
 		await browser.storage.local.set({ sync: true });
@@ -654,6 +725,7 @@ async function onMessage(message) {
 		if (syncConfig && syncConfig.rules && (!localConfig || !localConfig.rules)) {
 			await browser.storage.local.set({
 				rules: syncConfig.rules,
+				siteRules: syncConfig.siteRules || [],
 				maxParallelWorkers: syncConfig.maxParallelWorkers,
 				processInForeground: syncConfig.processInForeground,
 				externalCaptureAllowedExtensionIds: syncConfig.externalCaptureAllowedExtensionIds || [],
@@ -912,7 +984,7 @@ async function resetProfiles() {
 	delete allTabsData.profileName;
 	await tabsData.set(allTabsData);
 	let profileKeyNames = await getProfileKeyNames();
-	await configStorage.remove([...profileKeyNames, "rules", "maxParallelWorkers", "processInForeground", EXTERNAL_CAPTURE_ALLOWED_EXTENSION_IDS_KEY, EXTERNAL_CAPTURE_DENIED_EXTENSION_IDS_KEY, MENU_LAYOUT_KEY, AUTO_SAVE_TABS_KEY]);
+	await configStorage.remove([...profileKeyNames, "rules", "siteRules", "maxParallelWorkers", "processInForeground", EXTERNAL_CAPTURE_ALLOWED_EXTENSION_IDS_KEY, EXTERNAL_CAPTURE_DENIED_EXTENSION_IDS_KEY, MENU_LAYOUT_KEY, AUTO_SAVE_TABS_KEY]);
 	await upgrade();
 }
 
@@ -926,7 +998,7 @@ async function resetProfile(profileName) {
 
 async function exportConfig() {
 	const config = await getConfig();
-	const exportedConfig = { profiles: config.profiles, rules: config.rules, maxParallelWorkers: config.maxParallelWorkers, processInForeground: config.processInForeground, autoSaveTabs: config.autoSaveTabs };
+	const exportedConfig = { profiles: config.profiles, rules: config.rules, siteRules: config.siteRules, maxParallelWorkers: config.maxParallelWorkers, processInForeground: config.processInForeground, autoSaveTabs: config.autoSaveTabs };
 	if (config.menuLayout) {
 		exportedConfig.menuLayout = config.menuLayout;
 	}
@@ -953,6 +1025,7 @@ async function exportConfig() {
 }
 
 async function importConfig(config) {
+	const siteRules = validateSiteRules(config.siteRules);
 	const profileNames = await getProfileNames();
 	const profileKeyNames = await getProfileKeyNames();
 	const allTabsData = await tabsData.get();
@@ -960,7 +1033,7 @@ async function importConfig(config) {
 		delete allTabsData.profileName;
 		await tabsData.set(allTabsData);
 	}
-	const newConfig = { rules: config.rules, maxParallelWorkers: config.maxParallelWorkers, processInForeground: config.processInForeground, [AUTO_SAVE_TABS_KEY]: sanitizeAutoSaveTabs(config.autoSaveTabs) };
+	const newConfig = { rules: config.rules, siteRules, maxParallelWorkers: config.maxParallelWorkers, processInForeground: config.processInForeground, [AUTO_SAVE_TABS_KEY]: sanitizeAutoSaveTabs(config.autoSaveTabs) };
 	const menuLayout = normalizeLayout(config.menuLayout);
 	if (menuLayout) {
 		newConfig[MENU_LAYOUT_KEY] = menuLayout;

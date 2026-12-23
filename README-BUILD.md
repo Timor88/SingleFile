@@ -8,6 +8,6 @@ Run:
 
 The script runs `npm ci`, builds the `lib` folder with rollup, and produces `singlefile-extension-firefox.zip`.
 
-## Difference with the published package
+## Personal build
 
-The published package differs from this build by one string. The Woleet API key is injected at packaging time. This source contains the placeholder `WOLEET_API_KEY_PLACEHOLDER` in `src/lib/woleet/woleet.js`. The same placeholder appears in the bundled file `lib/single-file-extension-background.js`. Everything else is byte-identical.
+This fork includes custom site rules. The Woleet API key placeholder remains in the package unless a build key is supplied locally. Keep keys and local packages out of Git.

@@ -23,6 +23,8 @@
 
 /* global browser, document, location, setTimeout, addEventListener, XMLHttpRequest, Node, DOMParser, Blob, URL, Image, OffscreenCanvas, CustomEvent, TextDecoder */
 
+import { showSiteNotice } from "../../ui/content/site-notice.js";
+
 const MAX_CONTENT_SIZE = 32 * (1024 * 1024);
 const ARCHIVE_SCAN_LENGTH = 1024 * 1024;
 
@@ -53,6 +55,7 @@ browser.runtime.sendMessage({ method: "bootstrap.init" }).then(message => {
 browser.runtime.onMessage.addListener(message => {
 	if ((autoSaveEnabled && message.method == "content.autosave") ||
 		message.method == "content.maybeInit" ||
+		(message.method == "content.error" && !singlefile.initializedSingleFile) ||
 		message.method == "content.init" ||
 		message.method == "content.openEditor" ||
 		message.method == "singlefile.fetchResponse") {
@@ -123,6 +126,10 @@ function executeBootstrap(data) {
 }
 
 async function onMessage(message) {
+	if (message.method == "content.error") {
+		showSiteNotice(message.error, true);
+		return {};
+	}
 	if (autoSaveEnabled && message.method == "content.autosave") {
 		const response = { pageAutoSaved: Boolean(pageAutoSaved) };
 		initAutoSavePage(message);

@@ -23,6 +23,8 @@
 
 /* global browser, document, location, navigator, setTimeout, addEventListener, URL, setInterval, clearInterval */
 
+import { prepareSiteCapture } from "../common/site-rules.js";
+import { openSitePicker, closeSitePicker } from "../../ui/content/site-picker.js";
 import * as download from "./../common/download.js";
 import { fetch, frameFetch } from "./../../lib/single-file/fetch/content/content-fetch.js";
 import * as ui from "./../../ui/content/content-ui.js";
@@ -58,7 +60,8 @@ setLabels({
 if (!bootstrap || !bootstrap.initializedSingleFile) {
 	singlefile.init({ fetch, frameFetch });
 	browser.runtime.onMessage.addListener(message => {
-		if (message.method == "content.save" ||
+		if (message.method == "content.sitePicker" ||
+			message.method == "content.save" ||
 			message.method == "content.capture" ||
 			message.method == "content.cancelSave" ||
 			message.method == "content.download" ||
@@ -82,6 +85,11 @@ if (!bootstrap || !bootstrap.initializedSingleFile) {
 
 async function onMessage(message) {
 	if (!location.href.startsWith(MOZ_EXTENSION_PROTOCOL)) {
+		if (message.method == "content.sitePicker") {
+			const { rule } = await browser.runtime.sendMessage({ method: "config.getSiteRule" });
+			openSitePicker(rule);
+			return {};
+		}
 		if (message.method == "content.save") {
 			return { taskEnded: await savePage(message) };
 		}
@@ -316,7 +324,11 @@ async function capturePage(message) {
 
 async function processPage(options) {
 	try {
-		return await getPage(options);
+		closeSitePicker();
+		const { rule, backgroundSaveSupported } = await browser.runtime.sendMessage({ method: "config.getSiteRule" });
+		const finishSiteCapture = prepareSiteCapture(options, rule, backgroundSaveSupported);
+		const page = await getPage(options);
+		return page && finishSiteCapture(page);
 	} finally {
 		if (options.selected || options.optionallySelected) {
 			ui.unmarkSelection();

@@ -26,6 +26,7 @@ const CONTEXTS = ["page", "selection", "frame", "link"];
 const ACTIONS = {
 	"save-page": { labelKey: "menuSavePage", bindable: true },
 	"edit-and-save-page": { labelKey: "menuEditAndSavePage", altLabelKey: "menuEditPage", bindable: true },
+	"site-picker": { labelKey: "menuSitePicker", contexts: ["page", "link", "selection"], surfaces: ["page", "button"] },
 	"save-selection": { labelKey: "menuSaveSelection", bindable: true },
 	"edit-and-save-selection": { labelKey: "menuEditAndSaveSelection", bindable: true },
 	"save-selected-links": { labelKey: "menuSaveSelectedLinks", contexts: ["selection"] },
@@ -90,6 +91,7 @@ function getDefaultLayout() {
 		createEntry("save-selected-links"),
 		createEntry("save-with-profile"),
 		createEntry("save-selection"),
+		createEntry("site-picker"),
 		createEntry("save-tabs"),
 		...commonTail()
 	];
@@ -101,6 +103,7 @@ function getDefaultLayout() {
 			createEntry("save-with-profile"),
 			createEntry("separator"),
 			createEntry("save-selection"),
+			createEntry("site-picker"),
 			createEntry("save-frame"),
 			createEntry("save-selected-tabs"),
 			createEntry("save-unpinned-tabs"),

@@ -59,6 +59,84 @@
 		"message": "Atalho personalizado #10",
 		"description": "Command label: 'Custom shortcut #10'"
 	},
+	"menuSitePicker": {
+		"message": "Pick elements for this site…"
+	},
+	"siteRulesTitle": {
+		"message": "Site save rules"
+	},
+	"siteRulesHelp": {
+		"message": "Rules match the exact hostname across profiles. Right-click a page and choose SingleFile → Pick elements for this site to build a CSS list."
+	},
+	"siteHostname": {
+		"message": "Hostname"
+	},
+	"siteDirectory": {
+		"message": "Downloads subfolder"
+	},
+	"siteSelector": {
+		"message": "CSS allowlist"
+	},
+	"siteSelectorHelp": {
+		"message": "Separate selectors with commas. Leave blank to save the page. If none match, saving stops."
+	},
+	"siteDirectoryHint": {
+		"message": "e.g. Reading/Articles"
+	},
+	"sitePickerHelp": {
+		"message": "Click elements to add them. Shift-click to pick the parent. Esc cancels."
+	},
+	"siteRuleSave": {
+		"message": "Save rule"
+	},
+	"siteRuleSaved": {
+		"message": "Rule saved"
+	},
+	"siteRuleNew": {
+		"message": "New rule"
+	},
+	"siteRuleDelete": {
+		"message": "Delete"
+	},
+	"siteRuleEdit": {
+		"message": "Edit"
+	},
+	"siteRuleCancel": {
+		"message": "Cancel"
+	},
+	"siteRuleUndo": {
+		"message": "Undo"
+	},
+	"siteRuleMove": {
+		"message": "Move panel"
+	},
+	"siteMatches": {
+		"message": "Matching elements"
+	},
+	"siteWholePage": {
+		"message": "Whole page"
+	},
+	"siteInvalidHost": {
+		"message": "Enter one HTTP or HTTPS hostname or URL."
+	},
+	"siteInvalidDirectory": {
+		"message": "Enter a relative folder such as Reading/Articles. Absolute paths and .. are not allowed."
+	},
+	"siteInvalidSelector": {
+		"message": "Invalid CSS allowlist. Check the selectors in Site save rules."
+	},
+	"siteNoMatch": {
+		"message": "Save stopped. No page elements matched the CSS allowlist."
+	},
+	"siteEmptyRule": {
+		"message": "Enter a subfolder or a CSS selector."
+	},
+	"siteRuleExists": {
+		"message": "This site already has a rule. Edit the existing rule."
+	},
+	"siteRuleUnsupported": {
+		"message": "This save mode cannot apply the site rule. Use a normal page download."
+	},
 	"menuSavePage": {
 		"message": "Salvar página via SingleFile",
 		"description": "Menu entry: 'Save page with SingleFile'"

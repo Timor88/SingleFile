@@ -4,6 +4,7 @@ import { setImmediate } from "node:timers/promises";
 
 const stored = { rules: [] };
 const items = new Map();
+let clickMenu;
 const tab = { id: 1, url: "https://example.com/page" };
 const storage = {
 	async get(keys) {
@@ -22,7 +23,7 @@ globalThis.browser = {
 	i18n: { getMessage(key) { return key; } },
 	browserAction: { onClicked: { addListener() { } } },
 	menus: {
-		onClicked: { addListener() { } },
+		onClicked: { addListener(listener) { clickMenu = listener; } },
 		create(item) { items.set(item.id, { ...item }); },
 		async update(id, changes) { Object.assign(items.get(id), changes); },
 		async removeAll() { items.clear(); }
@@ -38,6 +39,18 @@ await config.onMessage({ method: "config.createProfile", profileName: "Work" });
 await tabsData.set({ profileName: "Work" });
 const menus = await import("../src/ui/bg/ui-menus.js");
 await setImmediate();
+
+test("the page and toolbar menus open the site picker on the clicked tab", async () => {
+	const picked = [];
+	menus.init({ pickSiteElements: target => picked.push(target.id) });
+	await menus.refreshTab(tab);
+	for (const context of ["page", "browser_action"]) {
+		const entry = [...items.values()].find(item => item.contexts.includes(context) && item.title == "menuSitePicker");
+		assert.ok(entry, context);
+		await clickMenu({ menuItemId: entry.id }, tab);
+	}
+	assert.deepEqual(picked, [tab.id, tab.id]);
+});
 
 const cases = [
 	{ name: "no domain rule inherits the selected global profile", rules: [], selected: "-", title: "menuCreateDomainRule", effective: "Work" },

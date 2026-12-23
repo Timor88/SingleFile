@@ -23,6 +23,7 @@
 
 /* global browser, singlefile, URL, Blob */
 
+import { prepareSiteCapture } from "../common/site-rules.js";
 import * as config from "./config.js";
 import * as business from "./business.js";
 import * as companion from "./companion.js";
@@ -169,8 +170,13 @@ async function saveContent(message, tab) {
 		options.incognito = tab.incognito;
 		options.tabId = tabId;
 		options.tabIndex = tab.index;
-		let pageData;
+		let pageData, rule, ruleError;
 		try {
+			rule = await config.getSiteRule(message.url);
+			const finishSiteCapture = prepareSiteCapture(options, rule, config.BACKGROUND_SAVE_SUPPORTED);
+			if (options.autoSaveExternalSave && rule) {
+				throw new Error(browser.i18n.getMessage("siteRuleUnsupported"));
+			}
 			if (options.autoSaveExternalSave) {
 				await companion.externalSave(options);
 			} else {
@@ -181,7 +187,7 @@ async function saveContent(message, tab) {
 				const manifest = browser.runtime.getManifest();
 				options.applicationName = manifest.name;
 				options.applicationVersion = manifest.version;
-				pageData = await getPageData(options, { fetch }, null, null);
+				pageData = finishSiteCapture(await getPageData(options, { fetch }, null, null));
 				if (options.includeBOM && typeof pageData.content == "string") {
 					pageData.content = BOM + pageData.content;
 					if (pageData.hash) {
@@ -285,17 +291,26 @@ async function saveContent(message, tab) {
 					}
 				}
 			}
+		} catch (error) {
+			if (!rule && !options.selectedElementsSelector) {
+				throw error;
+			}
+			ruleError = error;
 		} finally {
 			if (message.taskId) {
-				business.onSaveEnd(message.taskId);
-			} else if (options.autoClose) {
+				business.onSaveEnd(message.taskId, !ruleError);
+			} else if (options.autoClose && !ruleError) {
 				browser.tabs.remove(replacedTabIds[tabId] || tabId);
 				delete replacedTabIds[tabId];
 			}
 			if (pageData && pageData.url) {
 				URL.revokeObjectURL(pageData.url);
 			}
-			ui.onEnd(tabId, true);
+			if (ruleError) {
+				ui.onError(tabId, ruleError.message);
+			} else {
+				ui.onEnd(tabId, true);
+			}
 		}
 	} else if (message.taskId) {
 		business.onSaveEnd(message.taskId);

@@ -5,3 +5,5 @@
 .woleet-key
 .staging/
 singlefile-extension-*.zip
+.DS_Store
+/SingleFile-MV3/

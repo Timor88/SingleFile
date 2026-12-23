@@ -1,3 +1,4 @@
+import siteSelection from "./rollup.site-selection.js";
 import resolve from "@rollup/plugin-node-resolve";
 import terser from "@rollup/plugin-terser";
 
@@ -12,7 +13,7 @@ export default [{
 		name: "singlefile",
 		plugins: []
 	}],
-	plugins: PLUGINS,
+	plugins: [...PLUGINS, siteSelection],
 	external: EXTERNAL
 }, {
 	input: ["single-file-core/single-file-frames.js"],

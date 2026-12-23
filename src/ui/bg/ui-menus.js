@@ -44,7 +44,7 @@ const SURFACE_CONTEXTS = {
 	button: ["browser_action"],
 	tab: ["tab"]
 };
-const EDITOR_HIDDEN_ACTIONS = ["edit-and-save-page", "save-selected-links", "save-selection", "edit-and-save-selection", "save-frame", "auto-save", "domain-rule", "add-tab-to-archive"];
+const EDITOR_HIDDEN_ACTIONS = ["site-picker", "edit-and-save-page", "save-selected-links", "save-selection", "edit-and-save-selection", "save-frame", "auto-save", "domain-rule", "add-tab-to-archive"];
 const AUTO_SAVE_MODES = [
 	{ mode: "disabled", labelKey: "menuAutoSaveDisabled" },
 	{ mode: "tab", labelKey: "menuAutoSaveTab" },
@@ -350,6 +350,9 @@ async function initialize() {
 			}
 			if (item.action == "view-pendings") {
 				await browser.tabs.create({ active: true, url: "/src/ui/pages/pendings.html" });
+			}
+			if (item.action == "site-picker") {
+				await business.pickSiteElements(tab);
 			}
 			if (item.action == "save-selection") {
 				business.saveTabs([tab], Object.assign(profileOptions, { selected: true }));

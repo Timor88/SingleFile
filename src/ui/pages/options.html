@@ -28,6 +28,20 @@
 				<button id="renameProfileButton"><img src="../resources/button_edit.png"></button>
 			</span>
 		</h3>
+		<details id="siteRules">
+			<summary data-message="siteRulesTitle"></summary>
+			<p data-message="siteRulesHelp"></p>
+			<div class="site-list"></div>
+			<form autocomplete="off">
+				<label><span data-message="siteHostname"></span><input name="hostname" type="text" required placeholder="example.com" dir="ltr"></label>
+				<label><span data-message="siteDirectory"></span><input name="directory" type="text" dir="ltr"></label>
+				<label><span data-message="siteSelector"></span><textarea name="selector" placeholder="article, #content" dir="ltr" spellcheck="false"></textarea></label>
+				<small data-message="siteSelectorHelp"></small>
+				<output role="status"></output>
+				<button type="reset" data-message="siteRuleNew"></button>
+				<button type="submit" data-message="siteRuleSave"></button>
+			</form>
+		</details>
 		<details>
 			<summary id="userInterfaceLabel"></summary>
 			<div class="option">
